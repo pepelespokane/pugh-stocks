@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stocks">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1a3a5c">
+<title>Pugh Stocks</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root {
+    --navy: #1a3a5c; --ink: #1a2340; --muted: #6a7890; --line: #e1e6ed; --bg: #f5f7fa; --card: #fff;
+    --up: #13804a; --up-bg: #e3f4ea; --down: #c23a2b; --down-bg: #fbe7e4; --flat: #6a7890; --flat-bg: #eef1f5;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; background: var(--bg);
+         color: var(--ink); font-size: 16px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+  header { background: var(--navy); color: #fff; padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
+           position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  .hrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  h1 { margin: 0; font-size: 18px; font-weight: 650; }
+  #updated { background: rgba(255,255,255,.15); padding: 3px 10px; border-radius: 12px; font-size: 12px; white-space: nowrap; }
+  #updated.stale { background: #b5651d; }
+  .periods { display: flex; gap: 4px; margin-top: 10px; background: rgba(255,255,255,.12); border-radius: 10px; padding: 3px; }
+  .periods button { flex: 1; border: 0; background: transparent; color: #dfe7f1; font: inherit; font-size: 13px; font-weight: 650;
+                    padding: 7px 0; border-radius: 8px; cursor: pointer; }
+  .periods button.on { background: #fff; color: var(--navy); }
+  main { padding: 14px 14px calc(env(safe-area-inset-bottom) + 40px); }
+  .viewtoggle { display: flex; justify-content: flex-end; margin: -4px 0 8px; }
+  .viewtoggle button { border: 1px solid #cfd7e2; background: #fff; color: #4a5a75; font: inherit; font-size: 13px; font-weight: 600;
+                       padding: 5px 12px; cursor: pointer; }
+  .viewtoggle button:first-child { border-radius: 14px 0 0 14px; }
+  .viewtoggle button:last-child { border-radius: 0 14px 14px 0; border-left: 0; }
+  .viewtoggle button.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .sec { font-size: 13px; font-weight: 750; color: var(--navy); text-transform: uppercase; letter-spacing: .6px; margin: 20px 2px 8px; }
+  .sec small { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--muted); margin-left: 6px; }
+  .market { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .mcard { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px; cursor: pointer; min-width: 0; }
+  .mcard .mname { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .mcard .mlevel { font-size: 15px; font-weight: 650; margin: 2px 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mcard svg { display: block; width: 100%; height: 34px; margin-top: 6px; }
+  .acct { background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
+  .acct-h { padding: 9px 12px; font-weight: 700; font-size: 14px; border-bottom: 1px solid var(--line); background: #fafbfd;
+            display: flex; justify-content: space-between; }
+  .acct-h span { font-weight: 500; color: var(--muted); font-size: 12px; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-top: 1px solid #f0f2f6; cursor: pointer; }
+  .row:first-of-type { border-top: 0; }
+  .row:active { background: #f5f7fa; }
+  .row .tk { font-weight: 700; font-size: 14px; min-width: 58px; }
+  .row .nm { flex: 1; min-width: 0; font-size: 13px; color: #4a5a75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .nm em { font-style: normal; font-size: 11px; color: var(--muted); }
+  .pill { font-size: 13px; font-weight: 700; padding: 3px 8px; border-radius: 7px; min-width: 70px; text-align: right; white-space: nowrap; }
+  .up { color: var(--up); } .down { color: var(--down); } .flat { color: var(--flat); }
+  .pill.up { background: var(--up-bg); } .pill.down { background: var(--down-bg); } .pill.flat { background: var(--flat-bg); }
+  .note { font-size: 12px; color: var(--muted); margin: 6px 2px; }
+  /* Table view */
+  .tablewrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { padding: 7px 8px; text-align: right; white-space: nowrap; border-bottom: 1px solid #f0f2f6; }
+  th { font-size: 11px; color: var(--muted); text-transform: uppercase; background: #fafbfd; position: sticky; top: 0; }
+  th:first-child, td:first-child { text-align: left; position: sticky; left: 0; background: inherit; z-index: 1; }
+  td:first-child { background: #fff; font-weight: 700; }
+  tr.grp td { background: #f2f5f9 !important; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--navy); font-weight: 750; text-align: left; }
+  td.sel, th.sel { box-shadow: inset 0 0 0 9999px rgba(26,58,92,.06); }
+  /* Detail sheet */
+  .scrim { position: fixed; inset: 0; background: rgba(15,25,40,.45); z-index: 100; display: none; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 101; background: #fff; border-radius: 16px 16px 0 0;
+           max-height: 88vh; overflow-y: auto; padding: 8px 16px calc(env(safe-area-inset-bottom) + 20px); transform: translateY(100%);
+           transition: transform .22s ease; max-width: 720px; margin: 0 auto; }
+  .sheet.open { transform: none; } .scrim.open { display: block; }
+  .grab { width: 40px; height: 5px; background: #d5dbe4; border-radius: 3px; margin: 4px auto 10px; }
+  .sheet h2 { margin: 0; font-size: 18px; } .sheet .sub { color: var(--muted); font-size: 13px; margin: 2px 0 10px; }
+  .sheet .price { font-size: 24px; font-weight: 700; }
+  .chartbox { margin: 10px 0 4px; } .chartbox svg { width: 100%; height: 170px; display: block; }
+  .chartlbl { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; }
+  .grid div { background: var(--bg); border-radius: 9px; padding: 7px 6px; text-align: center; cursor: pointer; border: 2px solid transparent; }
+  .grid div.on { border-color: var(--navy); }
+  .grid b { display: block; font-size: 11px; color: var(--muted); } .grid span { font-weight: 700; font-size: 14px; }
+  .grid small { display: block; font-size: 10px; color: var(--muted); }
+  .vs { margin-top: 12px; font-size: 13px; background: var(--bg); border-radius: 9px; padding: 8px 10px; }
+  .close { float: right; border: 0; background: var(--bg); border-radius: 14px; padding: 4px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .err { background: #fff4e5; border: 1px solid #f0c78a; color: #7a4a00; padding: 10px 12px; border-radius: 10px; font-size: 14px; }
+  footer { font-size: 11px; color: var(--muted); text-align: center; margin-top: 24px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="hrow"><h1>Pugh Stocks</h1><span id="updated">Loading...</span></div>
+  <div class="periods" id="periods"></div>
+</div></header>
+<main class="wrap" id="main"><p class="note">Loading prices...</p></main>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet"></div>
+
+<script>
+const PERIODS = ['1D','1W','1M','3M','6M','1Y','3Y','5Y'];
+const PERIOD_NAMES = {'1D':'Today','1W':'1 week','1M':'1 month','3M':'3 months','6M':'6 months','1Y':'1 year','3Y':'3 years','5Y':'5 years'};
+const state = {
+  period: localStorage.getItem('ps.period') || '1D',
+  view: localStorage.getItem('ps.view') || 'cards',
+  data: null,
+};
+
+function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+// Color/sign follow the number as displayed (1 decimal), so a tiny move never shows as a red "-0.0%".
+function cls(v) { return v == null ? 'flat' : v >= 0.0005 ? 'up' : v <= -0.0005 ? 'down' : 'flat'; }
+function pct(v, digits = 1) {
+  if (v == null) return 'n/a';
+  const p = v * 100, shown = Math.abs(p).toFixed(digits);
+  if (Number(shown) === 0) return (0).toFixed(digits) + '%';
+  return (p > 0 ? '+' : '\u2212') + shown + '%';
+}
+function arrow(v) { const c = cls(v); return c === 'up' ? '\u25B2 ' : c === 'down' ? '\u25BC ' : ''; }
+function fmtNum(n, d = 2) { return n == null ? '' : n.toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d}); }
+
+function periodStart(lastISO, p) {
+  const d = new Date(lastISO + 'T12:00:00');
+  if (p === '1D') d.setDate(d.getDate() - 1);
+  else if (p === '1W') d.setDate(d.getDate() - 7);
+  else d.setMonth(d.getMonth() - ({'1M':1,'3M':3,'6M':6,'1Y':12,'3Y':36,'5Y':60}[p]));
+  return d.toISOString().slice(0, 10);
+}
+function sliceChart(t, p) {
+  const ch = t.chart; if (!ch || !ch.d.length) return [];
+  const last = ch.d[ch.d.length - 1];
+  const start = periodStart(last, p === '1D' ? '1W' : p);  // 1D has no intraday data: show the week
+  let i = ch.d.findIndex(d => d >= start); if (i > 0) i--; if (i < 0) i = 0;
+  return ch.c.slice(i).map((c, k) => ({d: ch.d[i + k], c}));
+}
+function sparkSVG(pts, color, h = 34, w = 100, fill = true) {
+  if (pts.length < 2) return '';
+  const ys = pts.map(p => p.c), lo = Math.min(...ys), hi = Math.max(...ys), span = (hi - lo) || 1;
+  const xy = pts.map((p, i) => [(i / (pts.length - 1)) * w, h - 2 - ((p.c - lo) / span) * (h - 4)]);
+  const line = xy.map(([x, y], i) => (i ? 'L' : 'M') + x.toFixed(2) + ' ' + y.toFixed(2)).join(' ');
+  const area = line + ` L${w} ${h} L0 ${h} Z`;
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">` +
+    (fill ? `<path d="${area}" fill="${color}" opacity=".10"/>` : '') +
+    `<path d="${line}" fill="none" stroke="${color}" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
+}
+const COLOR = {up: '#13804a', down: '#c23a2b', flat: '#6a7890'};
+
+function renderPeriods() {
+  document.getElementById('periods').innerHTML = PERIODS.map(p =>
+    `<button class="${p === state.period ? 'on' : ''}" data-p="${p}" aria-pressed="${p === state.period}">${p}</button>`).join('');
+}
+document.getElementById('periods').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  state.period = b.dataset.p; localStorage.setItem('ps.period', state.period); renderPeriods(); render();
+});
+
+function fundRow(f) {
+  const T = state.data.tickers;
+  if (f.fixed || f.pending) {
+    return `<div class="row" style="cursor:default"><div class="tk">${f.fixed ? 'Fixed' : '\u2014'}</div>
+      <div class="nm">${esc(f.label)}${f.note ? `<br><em>${esc(f.note)}</em>` : ''}</div><div class="pill flat">${f.fixed ? 'fixed rate' : 'pending'}</div></div>`;
+  }
+  const t = T[f.t]; const v = t ? t.ret[state.period] : null; const c = cls(v);
+  const tag = f.note && /closest public fund|trust version/.test(f.note) ? ' <em>(proxy)</em>' : '';
+  return `<div class="row" data-t="${esc(f.t)}" data-label="${esc(f.label || '')}" data-note="${esc(f.note || '')}">
+    <div class="tk">${esc(f.t)}</div><div class="nm">${esc(f.label || (t && t.name) || '')}${tag}</div>
+    <div class="pill ${c}">${arrow(v)}${pct(v)}</div></div>`;
+}
+
+function renderCards() {
+  const {holdings, tickers: T} = state.data; let h = '';
+  h += `<div class="sec">Market <small>${PERIOD_NAMES[state.period]}</small></div><div class="market">`;
+  for (const ix of holdings.indices) {
+    const t = T[ix.t]; if (!t) continue; const v = t.ret[state.period], c = cls(v);
+    h += `<div class="mcard" data-t="${esc(ix.t)}" data-label="${esc(ix.label)}"><div class="mname">${esc(ix.label)}</div>
+      <div class="mlevel">${fmtNum(t.price, 0)}</div><span class="pill ${c}">${arrow(v)}${pct(v)}</span>${sparkSVG(sliceChart(t, state.period), COLOR[c])}</div>`;
+  }
+  h += `</div>`;
+  for (const g of holdings.groups) {
+    h += `<div class="sec">${esc(g.name)}${g.note ? `<small>${esc(g.note)}</small>` : ''}</div>`;
+    for (const a of g.accounts) {
+      h += `<div class="acct"><div class="acct-h">${esc(a.name)}<span>${a.funds.length} fund${a.funds.length === 1 ? '' : 's'}</span></div>${a.funds.map(fundRow).join('')}</div>`;
+    }
+  }
+  return h;
+}
+
+function renderTable() {
+  const {holdings, tickers: T} = state.data;
+  const head = `<tr><th>Fund</th>${PERIODS.map(p => `<th class="${p === state.period ? 'sel' : ''}">${p}</th>`).join('')}</tr>`;
+  const line = (tk, label) => {
+    const t = T[tk]; if (!t) return '';
+    return `<tr data-t="${esc(tk)}" data-label="${esc(label || '')}"><td>${esc(label && tk.startsWith('^') ? label : tk)}</td>${PERIODS.map(p => {
+      const v = t.ret[p]; return `<td class="${cls(v)} ${p === state.period ? 'sel' : ''}">${pct(v)}</td>`; }).join('')}</tr>`;
+  };
+  let rows = `<tr class="grp"><td colspan="9">Market</td></tr>` + holdings.indices.map(ix => line(ix.t, ix.label)).join('');
+  for (const g of holdings.groups) {
+    rows += `<tr class="grp"><td colspan="9">${esc(g.name)}</td></tr>`;
+    const seen = new Set();
+    for (const a of g.accounts) for (const f of a.funds) {
+      if (!f.t || seen.has(f.t)) continue; seen.add(f.t); rows += line(f.t, f.label);
+    }
+  }
+  return `<div class="tablewrap"><table>${head}${rows}</table></div>
+    <p class="note">Each fund is listed once per group. 3Y and 5Y are total returns; tap a fund for the yearly average.</p>`;
+}
+
+function render() {
+  if (!state.data) return;
+  const main = document.getElementById('main');
+  const toggle = `<div class="viewtoggle"><button data-v="cards" class="${state.view === 'cards' ? 'on' : ''}">Accounts</button><button data-v="table" class="${state.view === 'table' ? 'on' : ''}">All periods</button></div>`;
+  const failed = (state.data.failed || []).length ? `<p class="err">Couldn't refresh ${state.data.failed.join(', ')}; showing their last known prices.</p>` : '';
+  main.innerHTML = toggle + failed + (state.view === 'table' ? renderTable() : renderCards()) +
+    `<footer>Market prices from Yahoo Finance, delayed ~15 min. Mutual funds price once a day after the close.<br>
+     Fund returns include reinvested dividends; index returns are price only.<br>No account balances are stored in this app.</footer>`;
+  if (state.view === 'table') {
+    const wrap = main.querySelector('.tablewrap'), th = main.querySelector('th.sel');
+    if (wrap && th) wrap.scrollLeft = Math.max(0, th.offsetLeft - wrap.clientWidth / 2);
+  }
+}
+document.getElementById('main').addEventListener('click', e => {
+  const v = e.target.closest('.viewtoggle button');
+  if (v) { state.view = v.dataset.v; localStorage.setItem('ps.view', state.view); render(); return; }
+  const r = e.target.closest('[data-t]'); if (r) openSheet(r.dataset.t, r.dataset.label, r.dataset.note);
+});
+
+// Detail sheet
+let sheetPeriod = '1Y', sheetTicker = null, sheetLabel = '', sheetNote = '';
+function openSheet(tk, label, note) {
+  sheetTicker = tk; sheetLabel = label; sheetNote = note; sheetPeriod = state.period === '1D' ? '1W' : state.period;
+  drawSheet();
+  document.getElementById('scrim').classList.add('open'); document.getElementById('sheet').classList.add('open');
+}
+function closeSheet() { document.getElementById('scrim').classList.remove('open'); document.getElementById('sheet').classList.remove('open'); }
+function drawSheet() {
+  const T = state.data.tickers, t = T[sheetTicker]; if (!t) return;
+  const pts = sliceChart(t, sheetPeriod), v = t.ret[sheetPeriod], c = cls(v);
+  const spx = T['^GSPC'], isIndex = sheetTicker.startsWith('^');
+  let vs = '';
+  if (spx && sheetTicker !== '^GSPC' && v != null && spx.ret[sheetPeriod] != null) {
+    const diff = (v - spx.ret[sheetPeriod]) * 100;
+    vs = `<div class="vs">vs S&amp;P 500 over ${PERIOD_NAMES[sheetPeriod]}: <b class="${cls(diff)}">${diff >= 0 ? '+' : '\u2212'}${Math.abs(diff).toFixed(1)} pts</b>
+      (S&amp;P ${pct(spx.ret[sheetPeriod])}${isIndex ? '' : ', price only'})</div>`;
+  }
+  const dist = (t.distAdjusted || []).length ? `<p class="note">Adjusted for a fund payout on ${t.distAdjusted.join(', ')} that the price feed hadn't recorded yet (estimated).</p>` : '';
+  document.getElementById('sheet').innerHTML = `<div class="grab"></div><button class="close" id="closeSheet">Close</button>
+    <h2>${esc(isIndex ? sheetLabel : sheetTicker)}</h2><div class="sub">${esc(sheetLabel && !isIndex ? sheetLabel : t.name)}</div>
+    <div><span class="price">${fmtNum(t.price, isIndex ? 2 : 2)}</span> <span class="pill ${cls(t.ret['1D'])}">${arrow(t.ret['1D'])}${pct(t.ret['1D'], 2)} today</span></div>
+    <div class="chartbox">${sparkSVG(pts, COLOR[c], 170, 300)}</div>
+    <div class="chartlbl"><span>${pts.length ? pts[0].d : ''}</span><span class="${c}"><b>${PERIOD_NAMES[sheetPeriod]}: ${pct(v)}</b></span><span>${pts.length ? pts[pts.length - 1].d : ''}</span></div>
+    <div class="grid">${PERIODS.map(p => {
+      const x = t.ret[p], an = t.ann && t.ann[p];
+      return `<div data-sp="${p}" class="${p === sheetPeriod ? 'on' : ''}"><b>${p}</b><span class="${cls(x)}">${pct(x)}</span>${an != null ? `<small>${pct(an)}/yr</small>` : ''}</div>`;
+    }).join('')}</div>${vs}
+    ${sheetNote ? `<p class="note">${esc(sheetNote)}</p>` : ''}${dist}
+    <p class="note">Price as of ${esc(t.asOf)}${t.stale ? ' (last known; refresh failed)' : ''}.</p>`;
+}
+document.getElementById('sheet').addEventListener('click', e => {
+  if (e.target.id === 'closeSheet') return closeSheet();
+  const g = e.target.closest('[data-sp]'); if (g) { sheetPeriod = g.dataset.sp; drawSheet(); }
+});
+document.getElementById('scrim').addEventListener('click', closeSheet);
+
+// Data loading
+function showUpdated() {
+  const el = document.getElementById('updated'); const d = state.data; if (!d) return;
+  const gen = new Date(d.generated), ageH = (Date.now() - gen) / 3.6e6;
+  const day = gen.toLocaleDateString('en-US', {weekday: 'short'});
+  const time = gen.toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'});
+  el.textContent = 'Updated ' + day + ' ' + time + (state.offline ? ' (offline)' : '');
+  el.classList.toggle('stale', ageH > 80 || !!state.offline);
+}
+async function load() {
+  try {
+    const r = await fetch('data/prices.json?ts=' + Date.now(), {cache: 'no-store'});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    state.data = await r.json(); state.offline = false;
+    localStorage.setItem('ps.cache', JSON.stringify(state.data));
+  } catch (e) {
+    const cached = localStorage.getItem('ps.cache');
+    if (cached) { state.data = JSON.parse(cached); state.offline = true; }
+    else { document.getElementById('main').innerHTML = `<p class="err">Couldn't load prices (${esc(e.message)}). Check your connection and pull to refresh.</p>`; return; }
+  }
+  showUpdated(); render(); if (document.getElementById('sheet').classList.contains('open')) drawSheet();
+}
+renderPeriods(); load();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(); });
+setInterval(() => { if (document.visibilityState === 'visible') load(); }, 10 * 60 * 1000);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('service-worker.js');
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+name: Update prices and deploy
+
+on:
+  schedule:
+    - cron: "5,35 13-21 * * 1-5"   # every 30 min across US market hours (covers EST and EDT)
+    - cron: "20 0 * * 2-6"         # ~7:20 pm ET: mutual fund NAVs are in
+    - cron: "20 3 * * 2-6"         # ~10:20 pm ET: late NAVs (TIAA/CREF) + daily snapshot commit
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch prices
+        run: python scripts/fetch_prices.py
+      # Once a night, commit the data file. This keeps a dated history in git and counts as
+      # repo activity, so GitHub doesn't switch off the schedule after 60 quiet days.
+      - name: Commit nightly snapshot
+        if: github.event.schedule == '20 3 * * 2-6' || github.event_name == 'workflow_dispatch'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/prices.json
+          git diff --cached --quiet || git commit -m "Nightly prices $(date -u +%Y-%m-%d)"
+          git push || echo "push skipped"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4
