@@ -1,91 +1,251 @@
 {
   "_comment": "Which funds to show, grouped by owner and account. NO balances, share counts, or account numbers belong in this file (the repo is public). Edit this file to add/remove funds; the next price run picks it up.",
   "indices": [
-    { "t": "^DJI",  "label": "Dow Jones" },
-    { "t": "^GSPC", "label": "S&P 500" },
-    { "t": "^IXIC", "label": "Nasdaq" }
+    {
+      "t": "^DJI",
+      "label": "Dow Jones"
+    },
+    {
+      "t": "^GSPC",
+      "label": "S&P 500"
+    },
+    {
+      "t": "^IXIC",
+      "label": "Nasdaq"
+    }
   ],
   "groups": [
     {
       "name": "Stephen",
       "accounts": [
-        { "name": "Rollover IRA", "funds": [
-          { "t": "VFIFX", "label": "Vanguard Target 2050" },
-          { "t": "FXAIX", "label": "Fidelity 500 Index" }
-        ]},
-        { "name": "Roth IRA", "funds": [
-          { "t": "VFIFX", "label": "Vanguard Target 2050" }
-        ]},
-        { "name": "Brokerage", "funds": [
-          { "t": "FSKAX", "label": "Fidelity Total Market Index" },
-          { "t": "FTIHX", "label": "Fidelity Total Intl Index" },
-          { "t": "FXNAX", "label": "Fidelity US Bond Index" },
-          { "t": "FBIIX" }
-        ]},
-        { "name": "TIAA SBRP", "funds": [
-          { "t": "RLBGX", "label": "American Funds Balanced" },
-          { "t": "RNPGX", "label": "American Funds New Perspective" },
-          { "t": "QCGLIX", "label": "CREF Global Equities" },
-          { "t": "DFSVX", "label": "DFA US Small Cap Value" },
-          { "t": "ODVIX", "label": "Invesco Developing Markets" },
-          { "t": "TCIEX", "label": "Nuveen Intl Equity Index" },
-          { "t": "QREARX", "label": "TIAA Real Estate" },
-          { "t": "VIEIX", "label": "Vanguard Extended Market Index" },
-          { "t": "VINIX", "label": "Vanguard Institutional Index (S&P 500)" },
-          { "t": "VMVAX", "label": "Vanguard Mid-Cap Value Index" },
-          { "t": "VGSNX", "label": "Vanguard Real Estate Index" }
-        ]},
-        { "name": "TIAA SBVIP", "funds": [
-          { "t": "QCILIX", "label": "CREF Inflation-Linked Bond" },
-          { "t": "TIBDX", "label": "Nuveen Core Bond" },
-          { "t": "TCIEX", "label": "Nuveen Intl Equity Index" },
-          { "fixed": true, "label": "TIAA Traditional", "note": "Guaranteed fixed rate, no market price" },
-          { "t": "VIEIX", "label": "Vanguard Extended Market Index" },
-          { "t": "VINIX", "label": "Vanguard Institutional Index (S&P 500)" },
-          { "t": "VGSNX", "label": "Vanguard Real Estate Index" }
-        ]},
-        { "name": "Solo 401(k)", "funds": [
-          { "pending": true, "label": "Funds not picked yet", "note": "Add the funds to holdings.json once the 2026 contribution is invested" }
-        ]}
+        {
+          "name": "Rollover IRA",
+          "funds": [
+            {
+              "t": "VFIFX",
+              "label": "Vanguard Target 2050"
+            },
+            {
+              "t": "FXAIX",
+              "label": "Fidelity 500 Index"
+            }
+          ]
+        },
+        {
+          "name": "Roth IRA",
+          "funds": [
+            {
+              "t": "VFIFX",
+              "label": "Vanguard Target 2050"
+            }
+          ]
+        },
+        {
+          "name": "Brokerage",
+          "funds": [
+            {
+              "t": "FSKAX",
+              "label": "Fidelity Total Market Index"
+            },
+            {
+              "t": "FTIHX",
+              "label": "Fidelity Total Intl Index"
+            },
+            {
+              "t": "FXNAX",
+              "label": "Fidelity US Bond Index"
+            },
+            {
+              "t": "FBIIX"
+            }
+          ]
+        },
+        {
+          "name": "TIAA SBRP",
+          "funds": [
+            {
+              "t": "RLBGX",
+              "label": "American Funds Balanced"
+            },
+            {
+              "t": "RNPGX",
+              "label": "American Funds New Perspective"
+            },
+            {
+              "t": "QCGLIX",
+              "label": "CREF Global Equities"
+            },
+            {
+              "t": "DFSVX",
+              "label": "DFA US Small Cap Value"
+            },
+            {
+              "t": "ODVIX",
+              "label": "Invesco Developing Markets"
+            },
+            {
+              "t": "TCIEX",
+              "label": "Nuveen Intl Equity Index"
+            },
+            {
+              "t": "QREARX",
+              "label": "TIAA Real Estate"
+            },
+            {
+              "t": "VIEIX",
+              "label": "Vanguard Extended Market Index"
+            },
+            {
+              "t": "VINIX",
+              "label": "Vanguard Institutional Index (S&P 500)"
+            },
+            {
+              "t": "VMVAX",
+              "label": "Vanguard Mid-Cap Value Index"
+            },
+            {
+              "t": "VGSNX",
+              "label": "Vanguard Real Estate Index"
+            }
+          ]
+        },
+        {
+          "name": "TIAA SBVIP",
+          "funds": [
+            {
+              "t": "QCILIX",
+              "label": "CREF Inflation-Linked Bond"
+            },
+            {
+              "t": "TIBDX",
+              "label": "Nuveen Core Bond"
+            },
+            {
+              "t": "TCIEX",
+              "label": "Nuveen Intl Equity Index"
+            },
+            {
+              "fixed": true,
+              "label": "TIAA Traditional",
+              "note": "Guaranteed fixed rate, no market price"
+            },
+            {
+              "t": "VIEIX",
+              "label": "Vanguard Extended Market Index"
+            },
+            {
+              "t": "VINIX",
+              "label": "Vanguard Institutional Index (S&P 500)"
+            },
+            {
+              "t": "VGSNX",
+              "label": "Vanguard Real Estate Index"
+            }
+          ]
+        },
+        {
+          "name": "Solo 401(k)",
+          "funds": [
+            {
+              "t": "FSKAX",
+              "label": "Fidelity Total Market Index"
+            },
+            {
+              "t": "FTIHX",
+              "label": "Fidelity Total Intl Index"
+            }
+          ]
+        }
       ]
     },
     {
       "name": "Steph",
       "accounts": [
-        { "name": "401(k)", "funds": [
-          { "t": "VFIFX", "label": "Vanguard Target 2050", "note": "Plan holds the trust version of Target 2050; tracked with VFIFX (same strategy)" }
-        ]},
-        { "name": "403(b)", "funds": [
-          { "t": "VFIFX", "label": "Vanguard Target 2050" }
-        ]},
-        { "name": "Roth IRA", "funds": [
-          { "t": "FZROX", "label": "Fidelity ZERO Total Market" },
-          { "t": "FZILX", "label": "Fidelity ZERO Intl Index" }
-        ]}
+        {
+          "name": "401(k)",
+          "funds": [
+            {
+              "t": "VFIFX",
+              "label": "Vanguard Target 2050",
+              "note": "Plan holds the trust version of Target 2050; tracked with VFIFX (same strategy)"
+            }
+          ]
+        },
+        {
+          "name": "403(b)",
+          "funds": [
+            {
+              "t": "VFIFX",
+              "label": "Vanguard Target 2050"
+            }
+          ]
+        },
+        {
+          "name": "Roth IRA",
+          "funds": [
+            {
+              "t": "FZROX",
+              "label": "Fidelity ZERO Total Market"
+            },
+            {
+              "t": "FZILX",
+              "label": "Fidelity ZERO Intl Index"
+            }
+          ]
+        }
       ]
     },
     {
       "name": "HHH LLC",
       "accounts": [
-        { "name": "Fidelity LLC brokerage", "funds": [
-          { "t": "FSKAX", "label": "Fidelity Total Market Index" },
-          { "t": "FTIHX", "label": "Fidelity Total Intl Index" }
-        ]}
+        {
+          "name": "Fidelity LLC brokerage",
+          "funds": [
+            {
+              "t": "FSKAX",
+              "label": "Fidelity Total Market Index"
+            },
+            {
+              "t": "FTIHX",
+              "label": "Fidelity Total Intl Index"
+            }
+          ]
+        }
       ]
     },
     {
       "name": "Kids",
       "note": "Kept separate from the household accounts",
       "accounts": [
-        { "name": "Elle 529", "funds": [
-          { "t": "VFORX", "label": "Vanguard Ohio Target Enrollment 2038/2039", "note": "No public price for the 529 portfolio; shown with Vanguard Target 2040 (VFORX) as the closest public fund" }
-        ]},
-        { "name": "Nora 529", "funds": [
-          { "t": "VFORX", "label": "Vanguard Ohio Target Enrollment 2040/2041", "note": "No public price for the 529 portfolio; shown with Vanguard Target 2040 (VFORX) as the closest public fund" }
-        ]},
-        { "name": "Trump accounts (Elle + Nora)", "funds": [
-          { "t": "SPYM", "label": "SPDR Portfolio S&P 500 ETF" }
-        ]}
+        {
+          "name": "Elle 529",
+          "funds": [
+            {
+              "t": "VFORX",
+              "label": "Vanguard Ohio Target Enrollment 2038/2039",
+              "note": "No public price for the 529 portfolio; shown with Vanguard Target 2040 (VFORX) as the closest public fund"
+            }
+          ]
+        },
+        {
+          "name": "Nora 529",
+          "funds": [
+            {
+              "t": "VFORX",
+              "label": "Vanguard Ohio Target Enrollment 2040/2041",
+              "note": "No public price for the 529 portfolio; shown with Vanguard Target 2040 (VFORX) as the closest public fund"
+            }
+          ]
+        },
+        {
+          "name": "Trump accounts (Elle + Nora)",
+          "funds": [
+            {
+              "t": "SPYM",
+              "label": "SPDR Portfolio S&P 500 ETF"
+            }
+          ]
+        }
       ]
     }
   ]
